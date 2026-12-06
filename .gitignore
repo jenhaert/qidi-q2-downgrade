@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+references/factory-complement/
+references/database/
+*.tar.gz
+*.deb
