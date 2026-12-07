@@ -5,6 +5,10 @@ Diese Datei ist für einen ausführenden Agenten geschrieben. Sie ersetzt Nachde
 **Zielzustand:** `qidi-q2-system` = `ii 1.1.1`, `/home/mks` echtes Verzeichnis, Klipper `ready` mit `KLP_MCU_MAIN_V2_1.0.4` und `KLP_MCU_THR_V2_1.0.5`.
 **Beweislage:** `DOWNGRADE-STATUS.md` (Gerätelauf) — dort stehen Hashes und Wortlaute; hier stehen nur Handlungen.
 
+## Werkzeug davor (optional, rein lesend)
+
+`q2m` liefert den Iststand und den Plan, bevor du schreibst — siehe [`docs/TOOL-USAGE.md`](docs/TOOL-USAGE.md). Ohne laufenden SSH-Control-Master endet `q2m doctor` mit Exit 1 und `q2m detect` mit Exit 2. `q2m run`/`finalize`/`restore` enden in diesem Build immer mit Exit 3 (gesperrt); sie ersetzen keinen Schritt dieses Runbooks.
+
 ## Grenzen (gelten in jedem Schritt)
 
 - Schreibende Schritte ab Gate 3 nur mit ausdrücklicher Freigabe der Bedienperson (`APPROVED=1` in der Umgebung). Ohne Freigabe endet der Lauf nach Gate 2.

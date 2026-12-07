@@ -4,6 +4,8 @@ Werkzeug und dokumentierter Nachweis für den Firmware-Downgrade eines **QIDI Q2
 
 Der Ablauf wurde am echten Gerät durchgeführt und verifiziert; die Labornachweise (ARM64, QEMU) liegen getrennt vom Gerätevollzug.
 
+**Werkzeug oder Runbook?** `q2m` ist der Analyse- und Planungsteil (Iststand, Firmware-Prüfung, Plan, Notfallweg) und schreibt nichts — siehe [`docs/TOOL-USAGE.md`](docs/TOOL-USAGE.md) für Befehle, echte Exit-Codes und die bewusst gesperrten Pfade. Ausgeführt wird mit dem Runbook.
+
 **Du bist ein Agent und sollst den Downgrade ausführen?** Nimm [`AGENT-RUNBOOK.md`](AGENT-RUNBOOK.md): Gates in Reihenfolge, je Schritt ein prüfbarer Abschluss, Zustandsdatei für die Wiederaufnahme, Halt bei unklarem Iststand. Dieses README erklärt *warum*, das Runbook sagt *was zu tun ist*. Für Fehlerbilder während eines Laufs: die Tabelle am Ende des Runbooks.
 
 ## Warum das nicht einfach `dpkg -i` ist
