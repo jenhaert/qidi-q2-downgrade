@@ -42,6 +42,29 @@ Der Drucker hat danach **kein Klipper**. Diese Lücke füllt das Werkskomplement
 6. Klipper kann direkt nach dem Flash in einen **Restart-Loop** laufen (`klippy.log` fehlt, Exit 255). `systemctl reset-failed klipper && systemctl start klipper` beruhigt das; die Unit ist in Ordnung.
 7. Das Komplement liefert `crowsnest/crowsnest` als `0644` — ohne `chmod 755` stirbt die Unit mit `Permission denied`.
 
+## Werkzeuge (alle rein lesend oder ausdrücklich freigegeben)
+
+| Werkzeug | Zweck | Schreibt? |
+|---|---|---|
+| `scripts/q2-detect.sh --host <IP>` | Entscheider: Layout, Paket, Komplement, MCU-Versionen, apt, WLAN → **eine Empfehlung** (`in-band`, `in-band-komplement-fehlt`, `legacy-reparieren`, `fertig`, `unklar`) | nein |
+| `scripts/q2-collect-complement.sh` | sichert auf dem Drucker die sieben Komplement-Pfade als tar + Manifest (vor dem Umbau ausführen!) | nur ein Archiv |
+| `scripts/extract-factory-complement.sh --rootfs <img>` | holt die Legacy-Venvs aus dem offiziellen Recovery-Abbild und prüft sie gegen `docs/COMPLEMENT-MANIFEST.sha256` | ins eigene Ausgabeverzeichnis |
+| `scripts/preflight-artifacts.sh <komplement>` | Gate 0: prüft jede Datei gegen ihren SHA-256, endet mit Exit 1 sobald etwas fehlt | nein |
+| `scripts/q2-downgrade.sh --host <IP> [--dry-run] [--yes] [--flash-mcus]` | das Runbook als Code: acht Gates, `state/run.json`, Wiederaufnahme mit `--resume` | ja, nur mit `--yes` |
+| `scripts/verify_aio.sh` | Abnahmeprüfung nach der Superuser-Installation | nein |
+
+Typischer Ablauf für einen Nutzer:
+
+```bash
+./scripts/q2-detect.sh --host <PRINTER_IP>                 # was gilt für mein Gerät?
+./scripts/q2-collect-complement.sh                         # auf dem Drucker, VOR dem Umbau
+./scripts/preflight-artifacts.sh ./factory-complement      # Gate 0
+./scripts/q2-downgrade.sh --host <PRINTER_IP> --dry-run    # ansehen
+./scripts/q2-downgrade.sh --host <PRINTER_IP> --yes        # ausführen
+```
+
+Neben dem Runbook: `docs/CALIBRATION.md` (Handgriffe mit erwarteten Werten) und `docs/AIO-LAYOUT-FIX.md` (der AIO blockiert nach dem Downgrade an einer zurückgebliebenen Altlast — Patch enthalten).
+
 ## Aufbau
 
 ```
