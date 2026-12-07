@@ -27,6 +27,16 @@ Lege zu Beginn `state/run.json` auf dem **Host** an:
 Nach jedem bestandenen Gate: `gates["<n>"] = {"status": "ok", "at": "<ISO8601>", "evidence": "<Kommando oder Hash>"}`.
 Bei Wiederaufnahme: lies die Datei, überspringe Gates mit `status=ok`, beginne beim ersten offenen Gate **mit dessen Vorprüfung**, nicht mit dessen Wirkung.
 
+## Gate 0 — Artefakte vollständig und hashgleich
+
+```bash
+./scripts/preflight-artifacts.sh /pfad/zum/factory-complement
+```
+
+Prüft jede Datei aus [`docs/PREREQUISITES.md`](docs/PREREQUISITES.md) gegen ihren SHA-256 und endet mit `GATE0 status=fail` (Exit 1), sobald etwas fehlt.
+
+**Gate:** `GATE0 status=ok`. Erst danach Gate 1.
+
 ## Gate 1 — Erreichbarkeit und Zugang
 
 ```bash
@@ -73,6 +83,10 @@ ssh root@<PRINTER_IP> 'systemctl stop klipper moonraker crowsnest algo_app qidi-
 `/etc/fstab` gehört `qd-q2-system` und ist keine conffile: die Entfernung löscht sie. Rette sie vorher und spiele sie danach zurück.
 
 ```bash
+# Paket muss auf dem Geraet liegen und hashgleich sein, sonst zuerst hochladen:
+sha256sum /root/QD_Q2_SOC_V1.1.1_20260109_Release
+#   erwartet fcb48d77cbf707079cee2ecc00913f539d80d2221e16935592738c449e6eb700
+#   fehlt sie:  scp QD_Q2_SOC_V1.1.1_20260109_Release root@<PRINTER_IP>:/root/
 ssh root@<PRINTER_IP> 'cp -a /etc/fstab /root/q2-fstab.keep; \
   dpkg --remove qd-q2-system; rc1=$?; \
   [ -f /etc/fstab ] || cp -a /root/q2-fstab.keep /etc/fstab; \
@@ -89,6 +103,9 @@ Erwartet: `GATE4 remove=0 install=0`, danach `ii qidi-q2-system=1.1.1` und keine
 ## Gate 5 — Werkskomplement einspielen
 
 Das Paket bringt keine Venvs, keine Legacy-Units, keine Env-Dateien, keine Werks-LMDB. Ohne diesen Schritt hat das Gerät kein Klipper.
+
+**Zwei Hälften, zwei Gates.** Hälfte 1 = Venvs und Binaries (5a), Hälfte 2 = Units, Env, Werksdaten (5b). Bricht Hälfte 2 ab, wiederhole nur sie; bricht Hälfte 1 ab, installiere zuerst das `.deb` erneut (`dpkg -i`), dann Hälfte 1 erneut — ein Teilbaum ohne Units ist kein Zwischenstand, den du weiterverwenden kannst.
+
 
 **Entpacke pfadgenau.** Ein `tar x -C /` über Archive mit `.`/`./home`/`./usr`/`./root`-Einträgen schreibt den Besitzer von `/`, `/root`, `/home`, `/usr/local/bin` um; danach verweigert `sshd` root-Logins.
 
